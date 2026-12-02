@@ -20,6 +20,7 @@ COMMANDS                                                 *swap-handler-commands*
 
 :SwapDiff       Diff the swap files for the current buffer.
 :SwapDelete     Delete the swap files for the current buffer. The buffer's own
-                live swap file is never deleted.
+                live swap file is never deleted. Closes any open swap diff
+                window and makes the buffer editable.
 
  vim:tw=78:ft=help:norl:

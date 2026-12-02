@@ -8,6 +8,8 @@ M.config = {
 }
 
 local pending = {}
+local diff_wins = {}
+local aborted = {}
 
 local function find_swaps(buf)
 	local paths = swap.find(buf)
@@ -52,6 +54,7 @@ local function show_diff(buf, path, lines, on_close)
 	vim.api.nvim_set_current_buf(buf)
 	local win = vim.api.nvim_get_current_win()
 	local scratch, scratch_win = open_scratch(lines, "swap://" .. vim.fs.basename(path), vim.bo[buf].filetype)
+	diff_wins[buf] = scratch_win
 	vim.cmd.diffthis()
 	vim.api.nvim_set_current_win(win)
 	vim.cmd.diffthis()
@@ -74,6 +77,7 @@ local function show_diff(buf, path, lines, on_close)
 		buffer = scratch,
 		once = true,
 		callback = function()
+			diff_wins[buf] = nil
 			if vim.api.nvim_win_is_valid(win) then
 				vim.api.nvim_win_call(win, vim.cmd.diffoff)
 			end
@@ -98,6 +102,10 @@ function M.diff(buf)
 			return review(i + 1)
 		end
 		show_diff(buf, path, lines, function()
+			if aborted[buf] then
+				aborted[buf] = nil
+				return
+			end
 			ask_delete(buf, path)
 			review(i + 1)
 		end)
@@ -107,10 +115,23 @@ function M.diff(buf)
 end
 
 function M.delete(buf)
-	for _, path in ipairs(find_swaps(buf or vim.api.nvim_get_current_buf())) do
+	buf = buf or vim.api.nvim_get_current_buf()
+	local ok = true
+	for _, path in ipairs(find_swaps(buf)) do
 		if swap.delete(path) then
 			vim.notify("Deleted " .. path)
+		else
+			ok = false
 		end
+	end
+
+	local diff_win = diff_wins[buf]
+	if diff_win and vim.api.nvim_win_is_valid(diff_win) then
+		aborted[buf] = true
+		vim.api.nvim_win_close(diff_win, true)
+	end
+	if ok then
+		make_editable(buf)
 	end
 end
 

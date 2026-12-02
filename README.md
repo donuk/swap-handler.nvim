@@ -38,7 +38,7 @@ Available without calling `setup()`:
 | Command       | Description                                         |
 | ------------- | --------------------------------------------------- |
 | `:SwapDiff`   | Diff the current buffer's swap files                |
-| `:SwapDelete` | Delete the current buffer's swap files (no diff)    |
+| `:SwapDelete` | Delete the current buffer's swap files, close any open diff and make the buffer editable |
 
 The buffer's own live swap file is never deleted.
 
