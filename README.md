@@ -14,7 +14,7 @@ Neovim 0.10+ (developed on 0.12).
 With `vim.pack`:
 
 ```lua
-vim.pack.add({ "https://github.com/<you>/swap-handler.nvim" })
+vim.pack.add({ "https://github.com/donuk/swap-handler.nvim" })
 require("swap-handler").setup()
 ```
 
