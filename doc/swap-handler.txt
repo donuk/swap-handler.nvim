@@ -1,0 +1,25 @@
+*swap-handler.txt*  Diff and delete swap files
+
+INTRODUCTION                                             *swap-handler*
+
+When a file with an existing swap file is opened, it is opened read-only and
+the recovered swap contents are shown in a diff split. When the diff window is
+closed you are asked whether to delete or keep the swap file.
+
+SETUP                                                    *swap-handler-setup*
+>lua
+    require("swap-handler").setup({
+      auto = true,
+      close_key = "q",
+    })
+<
+  auto        Intercept |SwapExists| and open the diff automatically.
+  close_key   Normal-mode key closing the swap diff window; false to disable.
+
+COMMANDS                                                 *swap-handler-commands*
+
+:SwapDiff       Diff the swap files for the current buffer.
+:SwapDelete     Delete the swap files for the current buffer. The buffer's own
+                live swap file is never deleted.
+
+ vim:tw=78:ft=help:norl:
