@@ -17,16 +17,16 @@ end
 -- 'directory' ends in "//".
 function M.find(buf)
 	local file = M.real(vim.api.nvim_buf_get_name(buf))
-	local own = vim.api.nvim_buf_call(buf, function()
+	local own = M.real(vim.api.nvim_buf_call(buf, function()
 		return vim.fn.swapname("%")
-	end)
+	end))
 	local found = {}
 	for _, dir in ipairs(swap_directories(file)) do
 		-- "{.,}*" doesn't match dotfiles, so glob each pattern separately.
 		for _, pattern in ipairs({ "/*.sw?", "/.*.sw?" }) do
 			for _, path in ipairs(vim.fn.glob(dir .. pattern, true, true)) do
 				local fname = vim.fn.swapinfo(path).fname
-				if path ~= own and fname and M.real(fname) == file then
+				if M.real(path) ~= own and fname and M.real(fname) == file then
 					table.insert(found, path)
 				end
 			end
