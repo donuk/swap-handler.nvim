@@ -22,6 +22,9 @@ end
 local function make_editable(buf)
 	vim.bo[buf].readonly = false
 	vim.bo[buf].modifiable = true
+	-- Toggling makes Vim recreate the swap file under its canonical name
+	-- rather than keeping the ".swo" it picked while the old one existed.
+	vim.bo[buf].swapfile = false
 	vim.bo[buf].swapfile = true
 end
 

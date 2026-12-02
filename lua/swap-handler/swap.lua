@@ -22,10 +22,13 @@ function M.find(buf)
 	end)
 	local found = {}
 	for _, dir in ipairs(swap_directories(file)) do
-		for _, path in ipairs(vim.fn.glob(dir .. "/{.,}*.sw?", true, true)) do
-			local fname = vim.fn.swapinfo(path).fname
-			if path ~= own and fname and M.real(fname) == file then
-				table.insert(found, path)
+		-- "{.,}*" doesn't match dotfiles, so glob each pattern separately.
+		for _, pattern in ipairs({ "/*.sw?", "/.*.sw?" }) do
+			for _, path in ipairs(vim.fn.glob(dir .. pattern, true, true)) do
+				local fname = vim.fn.swapinfo(path).fname
+				if path ~= own and fname and M.real(fname) == file then
+					table.insert(found, path)
+				end
 			end
 		end
 	end
